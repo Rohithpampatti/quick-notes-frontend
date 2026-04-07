@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import dynamic from 'next/dynamic';
-import html2pdf from 'html2pdf.js';
+// REMOVED: import html2pdf from 'html2pdf.js';
 import { io } from 'socket.io-client';
 
 const RichTextEditor = dynamic(
@@ -461,12 +461,17 @@ export default function Home() {
     });
   };
 
-  const exportToPDF = useCallback(() => {
+  // ✅ FIXED: Dynamic import for html2pdf to avoid TypeScript error
+  const exportToPDF = useCallback(async () => {
     if (filteredNotes.length === 0) {
       setMessage({ type: 'error', text: 'No notes to export!' });
       setTimeout(() => setMessage(null), 2000);
       return;
     }
+
+    // Dynamically import html2pdf only when needed
+    const html2pdf = (await import('html2pdf.js')).default;
+
     const element = document.createElement('div');
     element.style.padding = '2rem';
     element.style.fontFamily = 'Arial, sans-serif';
